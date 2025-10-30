@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>スクワットカウンター + 履歴グラフ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body { background: #222; color: #fff; text-align: center; }
+    img { width: 90vw; max-width: 1920px; margin-top: 20px; }
+    canvas { max-width: 90vw; margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>スクワットカウンター + フォーム判定</h1>
+<img src="{{ url_for('video_feed') }}" alt="Camera Feed">
+
+<h2>履歴グラフ</h2>
+<canvas id="historyChart"></canvas>
+
+<script>
+async function loadHistory() {
+    const res = await fetch('/history_data');
+    const data = await res.json();
+    const labels = data.map(d => d.date);
+    const counts = data.map(d => d.count);
+
+    const ctx = document.getElementById('historyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'スクワット回数',
+                data: counts,
+                borderColor: 'lime',
+                backgroundColor: 'rgba(0,255,0,0.2)',
+                tension: 0.3
+            }]
+        },
+        options: {
+            scales: {
+                x: { display: true, title: { display: true, text: '日時' } },
+                y: { display: true, title: { display: true, text: '回数' }, beginAtZero: true }
+            }
+        }
+    });
+}
+
+loadHistory();
+</script>
+</body>
+</html>
